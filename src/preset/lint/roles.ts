@@ -19,6 +19,8 @@ const testOverride: RoleOverride = {
   },
   extends: [category({ ...lintCategories, plugins: ['vitest'] })],
   rules: {
+    'node/no-sync': 'off',
+
     // Style
     'vitest/consistent-test-filename': ['warn', { pattern: '.*.test.ts$' }],
     'vitest/consistent-test-it': ['warn', { fn: 'it', withinDescribe: 'it' }],

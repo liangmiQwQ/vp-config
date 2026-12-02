@@ -48,9 +48,9 @@ Every project gets a strict Oxlint config with type-aware linting and type check
 
 - `console.log` is not allowed, except in `cli` projects and [script files](#file-roles).
 - `node` and `browser` projects enable their environment globals and rules, and React and Vue projects add component rules.
-- Test files enable Vitest rules.
+- Test files enable Vitest rules and allow synchronous Node.js APIs.
 - Only `oxlint-disable` comments are respected. `eslint-disable` comments are ignored, and unused disable comments report warnings.
-- `bin/**` is ignored.
+- Each project ignores its own top-level `bin/` directory.
 
 ### Format
 

@@ -76,6 +76,9 @@ it('should rebase file roles under each project after project traits', () => {
   const firstRole = lint.findIndex(item => item.name === 'liangmi/test')
   const roles = lint.slice(firstRole)
 
+  expect(roles.find(item => item.name === 'liangmi/packages/lib/test')?.rules).toMatchObject({
+    'node/no-sync': 'off'
+  })
   expect(roles).toHaveLength(projects.length * 3)
   expect(roles.map(item => item.files)).toContainEqual([
     'packages/lib/scripts/**',

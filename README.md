@@ -32,6 +32,7 @@ There are some real-world projects using `@liangmi/vp-config`:
 
 - [`mo`](https://github.com/liangmiQwQ/mo), a CLI and TUI project manager for open source developers on GitHub.
 - [`oxlint-flat-config`](https://github.com/liangmiQwQ/oxlint-flat-config), a toolkit allows you to configure Oxlint with ESLint-style flat config arrays.
+- [`forkstack`](https://github.com/liangmiQwQ/forkstack), a tool to manage stacked PRs from your fork to upstream.
 - `@liangmi/vp-config` itself.
 
 ## What's included

@@ -175,6 +175,34 @@ it.each([
   ["[react({ babel: { plugins: [['babel-plugin-react-compiler', {}]] } })]", 'react', true],
   ['[react()]', 'babel-plugin-react-compiler', true]
 ] as const)('should resolve %s with dependency %s', async (plugins, dependency, expected) => {
+  const imports = [
+    "import react, { reactCompilerPreset as compilerPreset } from '@vitejs/plugin-react'",
+    "import babel from '@rolldown/plugin-babel'"
+  ].join('\n')
+  expect(await detectCompiler(imports, plugins, dependency)).toBe(expected)
+})
+
+it.each([
+  ['[app()]', 'oxc-transform-react', false],
+  ['[app({ react: { compiler: false } })]', 'oxc-transform-react', false],
+  ['[app({ react: { compiler: true } })]', 'react', true],
+  ["[...app({ react: { compiler: { target: '18' } } })]", 'react', true],
+  ['[app({ react: settings })]', 'oxc-transform-react', true],
+  ['[app({ react: settings })]', 'react', false],
+  ["[app({ react: { babel: { plugins: ['babel-plugin-react-compiler'] } } })]", 'react', true]
+] as const)(
+  'should resolve Void plugins %s with dependency %s',
+  async (plugins, dependency, expected) => {
+    const imports = "import { voidReact as app } from '@void/react/plugin'"
+    expect(await detectCompiler(imports, plugins, dependency)).toBe(expected)
+  }
+)
+
+async function detectCompiler(
+  imports: string,
+  plugins: string,
+  dependency: string
+): Promise<boolean> {
   const root = await mkdtemp(join(tmpdir(), 'vp-react-'))
   try {
     await writeFile(
@@ -183,14 +211,10 @@ it.each([
     )
     await writeFile(
       join(root, 'vite.config.ts'),
-      [
-        "import react, { reactCompilerPreset as compilerPreset } from '@vitejs/plugin-react'",
-        "import babel from '@rolldown/plugin-babel'",
-        `export default { plugins: ${plugins} }`
-      ].join('\n')
+      `${imports}\nexport default { plugins: ${plugins} }`
     )
-    expect(isReactCompiler(resolveProjectContext(root).projects[0])).toBe(expected)
+    return isReactCompiler(resolveProjectContext(root).projects[0])
   } finally {
     await rm(root, { recursive: true, force: true })
   }
-})
+}

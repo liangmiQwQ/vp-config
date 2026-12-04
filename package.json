@@ -50,7 +50,7 @@
   "peerDependencies": {
     "vite-plus": ">=1.0.0"
   },
-  "packageManager": "pnpm@12.6.0",
+  "packageManager": "pnpm@12.26.0",
   "inlinedDependencies": {
     "fdir": "6.5.0",
     "get-tsconfig": "4.14.3",

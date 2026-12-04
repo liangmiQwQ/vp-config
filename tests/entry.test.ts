@@ -1,4 +1,4 @@
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 
 import type { ConfigEnv } from 'vite-plus'
 import { afterEach, expect, it, vi } from 'vite-plus/test'
@@ -139,6 +139,17 @@ it('should emit workspace parts at the workspace root', async () => {
   expect(config).toHaveProperty('run')
   expect(config).not.toHaveProperty('pack')
   expect(config).not.toHaveProperty('test')
+})
+
+it('should ignore package bin wrappers and lint nested source directories', async () => {
+  useWorkingDirectory(workspace)
+  const { lint } = await liangmi()
+  const ignored = (path: string) =>
+    lint?.ignorePatterns?.some(pattern => posix.matchesGlob(path, pattern))
+
+  expect(ignored('/bin/start.js')).toBe(true)
+  expect(ignored('/packages/cli/bin/start.js')).toBe(true)
+  expect(ignored('/packages/cli/src/bin/start.js')).toBe(false)
 })
 
 it('should emit project parts for a workspace member', async () => {

@@ -1,6 +1,6 @@
 // Base Oxlint rules applied to every file of every project.
 
-import { category, globalIgnores } from 'oxlint-flat-config/vite-plus'
+import { category } from 'oxlint-flat-config/vite-plus'
 import type { CategorySelection, FlatConfigItem } from 'oxlint-flat-config/vite-plus'
 import type { DummyRuleMap, RuleCategories } from 'vite-plus/lint'
 
@@ -280,7 +280,6 @@ const pedantic: DummyRuleMap = {
 
 // One object per category, named so that users can remove or override a whole category with the composer methods.
 export const lintBase: FlatConfigItem[] = [
-  globalIgnores(['bin/**'], 'liangmi/ignores'),
   {
     name: 'liangmi/options',
     options: {

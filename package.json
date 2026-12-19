@@ -50,10 +50,10 @@
   "peerDependencies": {
     "vite-plus": ">=1.0.0"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.31.0",
   "inlinedDependencies": {
     "fdir": "6.5.0",
-    "get-tsconfig": "4.14.7",
+    "get-tsconfig": "4.14.8",
     "picomatch": "4.0.7",
     "resolve-pkg-maps": "1.0.0",
     "tinyglobby": "0.2.17",

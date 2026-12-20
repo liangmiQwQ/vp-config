@@ -73,7 +73,7 @@ For libraries and CLIs, `vp pack` uses `src/index.ts` by default. Set `pack.entr
 - `cli` projects target Node.js, minify output, strip `node:` prefixes, and skip `.d.ts` generation.
 - When a project is both, the `lib` defaults win where they conflict.
 
-`vp pack` never creates `exports` or `bin`. It only refines the `exports` of `lib` projects, and leaves `bin` as you wrote it. Set `pack.exports.bin` to let tsdown generate `bin`.
+By default, `vp pack` never creates `exports` or `bin`. It only refines the `exports` of `lib` projects, and leaves `bin` as you wrote it. Set `pack.exports.bin` to let tsdown generate `bin` for a library. Projects without the `lib` trait have no `exports` defaults, so enabling `pack.exports` there uses tsdown's own behavior, which may also write `bin`.
 
 ### Test
 

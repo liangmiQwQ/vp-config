@@ -25,7 +25,7 @@ Each project gets traits. Every trait comes from a committed file:
 
 `node` and `browser` are independent. A project can have both, or neither (then it gets no `test` environment and no runtime rules).
 
-When a trait is wrong, fix the source file first: add `"types": ["node"]` to `tsconfig.json`, add `exports` or `bin` to `package.json`, and so on. `vp pack` never creates `exports` or `bin`, so they must be committed anyway. It refines the `exports` of `lib` projects and leaves `bin` untouched, unless `pack.exports.bin` is set. Use `.option()` only when fixing the file is not reasonable (see [API](#api)).
+When a trait is wrong, fix the source file first: add `"types": ["node"]` to `tsconfig.json`, add `exports` or `bin` to `package.json`, and so on. By default, `vp pack` never creates `exports` or `bin`, so they must be committed anyway. It refines the `exports` of `lib` projects and leaves `bin` untouched, unless `pack.exports.bin` is set. Without the `lib` trait, enabling `pack.exports` uses tsdown's own behavior, which may also write `bin`. Use `.option()` only when fixing the file is not reasonable (see [API](#api)).
 
 Only `tsconfig.json` in the project directory is read (with its `extends` chain). Settings only in `tsconfig.app.json` or similar are not seen.
 

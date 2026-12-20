@@ -36,7 +36,7 @@ Traits are derived from them:
 
 `node` and `browser` are independent, so a universal project has both of them.
 
-`vp pack` never creates `exports` or `bin`. It only refines the `exports` of `lib` projects and leaves `bin` untouched, so they are always committed and can be detected reliably.
+By default, `vp pack` never creates `exports` or `bin`. It only refines the `exports` of `lib` projects and leaves `bin` untouched, so they are always committed and can be detected reliably.
 
 ## Declaration
 

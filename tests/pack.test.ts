@@ -85,6 +85,7 @@ it.each<PackUserConfig | PackUserConfig[]>([
   { format: { esm: {}, cjs: {} } },
   [{ entry: ['src/index.ts'] }, { entry: ['src/cli.ts'] }],
   // Only one build can set options, `true` lets the others use them.
+  { format: { esm: { exports: { legacy: true } }, cjs: { exports: true } } },
   [
     { entry: ['src/index.ts'], exports: { legacy: true } },
     { entry: ['src/cli.ts'], exports: true }

@@ -14,8 +14,14 @@ When a project is both `lib` and `cli`, the `lib` defaults take priority where t
 
 Libraries generate `exports`, but keep the hand-written `bin`, so the default is `exports: { bin: false }`. Tsdown would otherwise overwrite `bin` with the only entry that has a shebang. Set `pack.exports.bin` to generate it.
 
-It is a plain default which users can override. An object is merged with it, while `exports: true` and `vp pack --exports` replace it, so tsdown may write `bin` again.
+It is a plain default which users can override. An object is merged with it, including `{ enabled: 'local-only' }`. Everything else that enables `exports` replaces it, so tsdown may write `bin` again: `true`, `'local-only'`, `'ci-only'` and `vp pack --exports`.
 
-Tsdown only accepts one `exports` options object for all builds of a package. When `pack` is an array and one build sets options, set `exports: true` in the others to avoid a conflict. They then use the same options, including `bin: false`.
+Tsdown only accepts one `exports` options object for all builds of a package, and compares them by identity. Builds without their own options share the default object, but merging options into a build creates a new one. Even `{}`, or the same object set in two builds, then fails with "Conflicting exports options". This happens when:
+
+- One build of a `pack` array sets options.
+- One format of an object `format` sets options, such as `format: { esm: { exports: { legacy: true } }, cjs: {} }`.
+- A workspace root sets options next to `pack.workspace`, and a `lib` member uses a `pack` array. Tsdown merges the root options into each build of the member.
+
+Keep the options in one build and set `exports: true` in the others. They then use the same options, including `bin: false`. For an object `format`, the options can also be set next to `format` instead.
 
 Website projects have neither fact, they use Vite's `build`.

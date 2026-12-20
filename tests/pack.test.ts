@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
@@ -18,7 +18,9 @@ const generatedBin = { fixture: './dist/cli.mjs' }
 let directory: string
 
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'vp-config-pack-'))
+  // The temporary directory is a symlink on macOS, but tsdown matches `bin` with real paths.
+  const temporary = await realpath(tmpdir())
+  directory = await mkdtemp(join(temporary, 'vp-config-pack-'))
   await createPackage(directory)
 })
 

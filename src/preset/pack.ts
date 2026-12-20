@@ -5,13 +5,11 @@ import type { UserConfig } from 'vite-plus/pack'
 
 import type { Project } from '../project/index.ts'
 import { isCli, isLib } from '../project/traits.ts'
-import { keepBin } from './keep-bin.ts'
 
 export const packLib: UserConfig = {
   fixedExtension: true,
-  exports: true,
   // Tsdown would otherwise overwrite `bin` with the only entry that has a shebang.
-  plugins: [keepBin],
+  exports: { bin: false },
   minify: false,
   dts: {
     generator: 'tsgo'

@@ -8,7 +8,8 @@ import { isCli, isLib } from '../project/traits.ts'
 
 export const packLib: UserConfig = {
   fixedExtension: true,
-  exports: true,
+  // Tsdown would otherwise overwrite `bin` with the only entry that has a shebang.
+  exports: { bin: false },
   minify: false,
   dts: {
     generator: 'tsgo'

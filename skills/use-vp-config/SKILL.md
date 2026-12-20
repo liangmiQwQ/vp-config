@@ -15,17 +15,22 @@ Requires `vite-plus@1.0.0` or later. Vite+ docs: `node_modules/vite-plus/docs` o
 
 Each project gets traits. Every trait comes from a committed file:
 
-| Trait                         | Comes from                                                      | Changes                                                         |
-| ----------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
-| `lib`                         | `exports` in `package.json`                                     | pack: `.d.ts` via tsgo, fixed extensions, refined `exports`     |
-| `cli`                         | `bin` in `package.json`                                         | pack: Node target, minified. lint: `console`, `process.exit` ok |
-| `node`                        | `bin` in `package.json`, or `"node"` in tsconfig `types`        | lint: Node globals and rules. test: `node` environment          |
-| `browser`                     | `index.html` next to `package.json`, or `DOM` in tsconfig `lib` | lint: browser rules. test: `happy-dom` / `jsdom` if installed   |
-| `react`, `vue`, `tailwindcss` | Any dependency field in `package.json`                          | lint: component rules. fmt: JSX quotes, class sorting           |
+| Trait                         | Comes from                                                         | Changes                                                         |
+| ----------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `lib`                         | `exports` in `package.json`, unless empty or only `./package.json` | pack: `.d.ts` via tsgo, fixed extensions, refined `exports`     |
+| `cli`                         | `bin` in `package.json`                                            | pack: Node target, minified. lint: `console`, `process.exit` ok |
+| `node`                        | `bin` in `package.json`, or `"node"` in tsconfig `types`           | lint: Node globals and rules. test: `node` environment          |
+| `browser`                     | `index.html` next to `package.json`, or `DOM` in tsconfig `lib`    | lint: browser rules. test: `happy-dom` / `jsdom` if installed   |
+| `react`, `vue`, `tailwindcss` | Any dependency field in `package.json`                             | lint: component rules. fmt: JSX quotes, class sorting           |
 
 `node` and `browser` are independent. A project can have both, or neither (then it gets no `test` environment and no runtime rules).
 
-When a trait is wrong, fix the source file first: add `"types": ["node"]` to `tsconfig.json`, add `exports` or `bin` to `package.json`, and so on. `vp pack` never creates `exports` or `bin`, so they must be committed anyway. Use `.option()` only when fixing the file is not reasonable (see [API](#api)).
+When a trait is wrong, fix the source file first: add `"types": ["node"]` to `tsconfig.json`, add `exports` or `bin` to `package.json`, and so on. By default, `vp pack` never creates `exports` or `bin`, so they must be committed anyway. Use `.option()` only when fixing the file is not reasonable (see [API](#api)).
+
+`vp pack` refines the `exports` of `lib` projects and leaves `bin` untouched, unless `pack.exports.bin` is set:
+
+- Only an options object keeps this default. `pack.exports: true`, `'local-only'`, `'ci-only'` and `vp pack --exports` replace it, so tsdown may also write `bin`. The same goes for any enabled `pack.exports` without the `lib` trait.
+- "Conflicting exports options" means that several builds of one package have their own `exports` options object. It happens when one build of a `pack` array, or one format of an object `format`, sets options (even `{}`), or when a workspace root sets them and a `lib` member uses a `pack` array. Keep the options in one build and set `exports: true` in the others.
 
 Only `tsconfig.json` in the project directory is read (with its `extends` chain). Settings only in `tsconfig.app.json` or similar are not seen.
 

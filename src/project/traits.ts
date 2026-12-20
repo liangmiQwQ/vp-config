@@ -31,7 +31,7 @@ export function isBrowser({ facts, declared }: TraitSource): boolean {
 }
 
 export function isLib({ facts, declared }: TraitSource): boolean {
-  return declared.lib ?? facts.packageExports
+  return declared.lib ?? hasLibraryExports(facts.packageExports)
 }
 
 export function isCli({ facts, declared }: TraitSource): boolean {
@@ -58,6 +58,14 @@ export function isVue({ facts, declared }: TraitSource): boolean {
 
 export function isTailwindcss({ facts, declared }: TraitSource): boolean {
   return declared.tailwindcss ?? hasDependency(facts, 'tailwindcss')
+}
+
+// Exposing only `package.json` is common for CLIs, and doesn't make a project a library.
+function hasLibraryExports(packageExports: unknown): boolean {
+  return (
+    typeof packageExports === 'string' ||
+    Object.keys(packageExports ?? {}).some(subpath => subpath !== './package.json')
+  )
 }
 
 export function hasDependency(facts: ProjectFacts, name: string): boolean {

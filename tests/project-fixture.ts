@@ -2,7 +2,7 @@ import type { Project, ProjectFacts, ProjectTraits } from '../src/project/index.
 
 const emptyFacts: ProjectFacts = {
   packageDependencies: [],
-  packageExports: false,
+  packageExports: undefined,
   packageBin: false,
   tsconfigLib: [],
   tsconfigTypes: [],

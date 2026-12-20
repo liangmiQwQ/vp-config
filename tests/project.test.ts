@@ -16,6 +16,7 @@ import {
   isTailwindcss,
   isVue
 } from '../src/project/traits.ts'
+import { createTestProject } from './project-fixture.ts'
 
 const workspace = join(import.meta.dirname, 'fixtures/workspace')
 
@@ -48,7 +49,7 @@ it('should detect raw project facts from committed files', () => {
 
   expect(projects.find(project => project.path === 'packages/lib')?.facts).toStrictEqual({
     packageDependencies: ['babel-plugin-react-compiler', 'react'],
-    packageExports: true,
+    packageExports: './dist/index.mjs',
     packageBin: false,
     tsconfigLib: [],
     tsconfigTypes: ['node'],
@@ -75,6 +76,18 @@ it('should derive project traits from facts', () => {
     'packages/cli': { ...none, node: true, cli: true, react: true },
     'packages/lib': { ...none, node: true, lib: true, react: true }
   })
+})
+
+it.each([
+  [undefined, false],
+  [{}, false],
+  [{ './package.json': './package.json' }, false],
+  ['./dist/index.mjs', true],
+  [{ '.': './dist/index.mjs', './package.json': './package.json' }, true],
+  [{ './utils': './dist/utils.mjs' }, true],
+  [{ import: './dist/index.mjs' }, true]
+])('should derive lib from exports %j', (packageExports, expected) => {
+  expect(isLib(createTestProject({ packageExports }))).toBe(expected)
 })
 
 it('should scope the root project outside members', () => {

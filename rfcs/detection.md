@@ -22,13 +22,13 @@ Projects are the workspace members and the workspace root. Directories with thei
 
 Facts are detected from committed files:
 
-- `package.json`: dependencies (including dev, peer and optional), and whether `exports` and `bin` exist
+- `package.json`: dependencies (including dev, peer and optional), the raw `exports`, and whether `bin` exists
 - `tsconfig.json`: `compilerOptions.lib` and `compilerOptions.types`
 - `index.html` near `vite.config.ts`
 
 Traits are derived from them:
 
-- `exports` in `package.json`: `lib`
+- `exports` in `package.json`: `lib`, unless it is empty or only exposes `./package.json`
 - `bin` in `package.json`: `cli` and `node`
 - Dependencies in `package.json`: `react`, `vue` and `tailwindcss`
 - `index.html`: `browser`
@@ -36,7 +36,7 @@ Traits are derived from them:
 
 `node` and `browser` are independent, so a universal project has both of them.
 
-`vp pack` never creates `exports` or `bin`. It only refines the fields which already exist, so they are always committed and can be detected reliably.
+By default, `vp pack` never creates `exports` or `bin`. It only refines the `exports` of `lib` projects and leaves `bin` untouched, so they are always committed and can be detected reliably.
 
 ## Declaration
 

@@ -73,7 +73,12 @@ For libraries and CLIs, `vp pack` uses `src/index.ts` by default. Set `pack.entr
 - `cli` projects target Node.js, minify output, strip `node:` prefixes, and skip `.d.ts` generation.
 - When a project is both, the `lib` defaults win where they conflict.
 
-`vp pack` never creates `exports` or `bin`. It only refines the fields that already exist in `package.json`.
+By default, `vp pack` never creates `exports` or `bin`. It only refines the `exports` of `lib` projects, and leaves `bin` as you wrote it.
+
+- To let tsdown generate `bin`, set `pack.exports.bin`.
+- Only an options object keeps this default. `pack.exports: true`, `'local-only'`, `'ci-only'` and `vp pack --exports` replace it, so tsdown may also write `bin`. The same goes for any enabled `pack.exports` in a project without the `lib` trait.
+- Tsdown only accepts one `exports` options object per package. When a `lib` project has several builds, from a `pack` array or an object `format`, and one of them sets `exports` options (even `{}`), set `exports: true` in the others.
+- `exports` options in the `pack` of a workspace root apply to every build of its members. If a `lib` member uses a `pack` array, set `exports: true` in all but one of its builds.
 
 ### Test
 
@@ -120,7 +125,7 @@ Each project is described by traits, which are derived from facts detected in co
 | `node`                        | `bin` in `package.json`, `node` in `types` of `tsconfig.json`      |
 | `browser`                     | `index.html`, `DOM` in `lib` of `tsconfig.json`                    |
 | `react`, `vue`, `tailwindcss` | `package.json` dependencies, including dev, peer and optional ones |
-| `lib`                         | `exports` in `package.json`                                        |
+| `lib`                         | `exports` in `package.json`, unless empty or only `./package.json` |
 | `cli`                         | `bin` in `package.json`                                            |
 
 `node` and `browser` are independent, so a universal project has both of them. Vue template linting is still waiting for [better Vue support in Oxlint](https://github.com/oxc-project/oxc/issues/15761).

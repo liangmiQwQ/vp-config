@@ -10,7 +10,7 @@ const workspace = join(import.meta.dirname, 'fixtures/workspace')
 
 it('should disable embedded language formatting by default', () => {
   expect(
-    deriveFmt([createTestProject({ packageExports: true, tsconfigTypes: ['node'] })])
+    deriveFmt([createTestProject({ packageExports: './dist/index.mjs', tsconfigTypes: ['node'] })])
   ).toMatchObject({ embeddedLanguageFormatting: 'off' })
 })
 

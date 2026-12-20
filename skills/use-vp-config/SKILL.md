@@ -17,7 +17,7 @@ Each project gets traits. Every trait comes from a committed file:
 
 | Trait                         | Comes from                                                      | Changes                                                         |
 | ----------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
-| `lib`                         | `exports` in `package.json`                                     | pack: `.d.ts` via tsgo, fixed extensions, refined `exports`     |
+| `lib`                         | `exports` in `package.json`, except a lone `./package.json`     | pack: `.d.ts` via tsgo, fixed extensions, refined `exports`     |
 | `cli`                         | `bin` in `package.json`                                         | pack: Node target, minified. lint: `console`, `process.exit` ok |
 | `node`                        | `bin` in `package.json`, or `"node"` in tsconfig `types`        | lint: Node globals and rules. test: `node` environment          |
 | `browser`                     | `index.html` next to `package.json`, or `DOM` in tsconfig `lib` | lint: browser rules. test: `happy-dom` / `jsdom` if installed   |
@@ -25,7 +25,7 @@ Each project gets traits. Every trait comes from a committed file:
 
 `node` and `browser` are independent. A project can have both, or neither (then it gets no `test` environment and no runtime rules).
 
-When a trait is wrong, fix the source file first: add `"types": ["node"]` to `tsconfig.json`, add `exports` or `bin` to `package.json`, and so on. `vp pack` never creates `exports` or `bin`, so they must be committed anyway. Use `.option()` only when fixing the file is not reasonable (see [API](#api)).
+When a trait is wrong, fix the source file first: add `"types": ["node"]` to `tsconfig.json`, add `exports` or `bin` to `package.json`, and so on. `vp pack` never creates `exports` or `bin`, so they must be committed anyway. It refines the `exports` of `lib` projects and leaves `bin` untouched, unless `pack.exports.bin` is set. Use `.option()` only when fixing the file is not reasonable (see [API](#api)).
 
 Only `tsconfig.json` in the project directory is read (with its `extends` chain). Settings only in `tsconfig.app.json` or similar are not seen.
 

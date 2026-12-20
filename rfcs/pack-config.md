@@ -12,4 +12,6 @@ export default liangmi({
 
 When a project is both `lib` and `cli`, the `lib` defaults take priority where they conflict. For example, the output is not minified and declarations are generated.
 
+Libraries generate `exports` with `bin: false`, because tsdown would otherwise overwrite a hand-written `bin` with the only entry that has a shebang. Set `pack.exports.bin` to generate it.
+
 Website projects have neither fact, they use Vite's `build`.

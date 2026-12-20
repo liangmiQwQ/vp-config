@@ -73,7 +73,7 @@ For libraries and CLIs, `vp pack` uses `src/index.ts` by default. Set `pack.entr
 - `cli` projects target Node.js, minify output, strip `node:` prefixes, and skip `.d.ts` generation.
 - When a project is both, the `lib` defaults win where they conflict.
 
-`vp pack` never creates `exports` or `bin`. It only refines the fields that already exist in `package.json`.
+`vp pack` never creates `exports` or `bin`. It only refines the `exports` of `lib` projects, and leaves `bin` as you wrote it. Set `pack.exports.bin` to let tsdown generate `bin`.
 
 ### Test
 
@@ -120,7 +120,7 @@ Each project is described by traits, which are derived from facts detected in co
 | `node`                        | `bin` in `package.json`, `node` in `types` of `tsconfig.json`      |
 | `browser`                     | `index.html`, `DOM` in `lib` of `tsconfig.json`                    |
 | `react`, `vue`, `tailwindcss` | `package.json` dependencies, including dev, peer and optional ones |
-| `lib`                         | `exports` in `package.json`                                        |
+| `lib`                         | `exports` in `package.json`, except a lone `./package.json`        |
 | `cli`                         | `bin` in `package.json`                                            |
 
 `node` and `browser` are independent, so a universal project has both of them. Vue template linting is still waiting for [better Vue support in Oxlint](https://github.com/oxc-project/oxc/issues/15761).

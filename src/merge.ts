@@ -6,6 +6,7 @@ import type { PackUserConfig } from 'vite-plus/pack'
 
 import type { ConfigPart, PresetConfig } from './preset/index.ts'
 
+type ExportsOptions = Extract<NonNullable<PackUserConfig['exports']>, object>
 type StagedObjectConfig = Extract<NonNullable<UserConfig['staged']>, Record<string, unknown>>
 
 // Pick by explicit keys instead of mutating the preset object.
@@ -68,7 +69,36 @@ function mergePackConfig(
     ...mergeConfig(presetPack, packConfig)
   })
 
-  return Array.isArray(userPack) ? userPack.map(mergePack) : mergePack(userPack ?? {})
+  if (!Array.isArray(userPack)) {
+    return mergePack(userPack ?? {})
+  }
+
+  const exports = mergeSharedExports(presetPack.exports, userPack)
+
+  return userPack.map(build =>
+    exports && isExportsOptions(build.exports ?? exports)
+      ? { ...mergePack(build), exports }
+      : mergePack(build)
+  )
+}
+
+// Tsdown compares `exports` by reference, and rejects builds of one package with different objects.
+function mergeSharedExports(
+  presetExports: PackUserConfig['exports'],
+  builds: PackUserConfig[]
+): ExportsOptions | undefined {
+  const [userExports, ...conflicts] = new Set(
+    builds.map(build => build.exports).filter(isExportsOptions)
+  )
+
+  // Different user options are a real conflict, which is left for tsdown to report.
+  return isExportsOptions(presetExports) && conflicts.length === 0
+    ? { ...presetExports, ...userExports }
+    : undefined
+}
+
+function isExportsOptions(exports: PackUserConfig['exports']): exports is ExportsOptions {
+  return typeof exports === 'object'
 }
 
 function mergeStagedConfig(

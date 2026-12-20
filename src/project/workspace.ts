@@ -27,17 +27,6 @@ export function findMemberRoot(directory: string): string | undefined {
   return root && resolve(root) !== resolve(directory) ? root : undefined
 }
 
-// The nearest directory with a package.json, starting from the directory itself.
-export function findPackageRoot(directory: string): string | undefined {
-  if (existsSync(join(directory, 'package.json'))) {
-    return directory
-  }
-
-  const parent = dirname(directory)
-
-  return parent === directory ? undefined : findPackageRoot(parent)
-}
-
 // Member paths are POSIX paths relative to the workspace root.
 export function listWorkspaceMembers(root: string): string[] {
   const patterns = readWorkspacePatterns(root) ?? []

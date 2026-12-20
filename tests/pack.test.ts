@@ -1,25 +1,36 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { setTimeout } from 'node:timers/promises'
 
-import { build } from 'vite-plus/pack'
-import type { UserConfig } from 'vite-plus/pack'
-import { afterEach, expect, it, vi } from 'vite-plus/test'
+import { buildWithConfigs, resolveUserConfig } from 'vite-plus/pack'
+import type { PackUserConfig } from 'vite-plus/pack'
+import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test'
 
 import { liangmi } from '../src/index.ts'
+import { keepBin } from '../src/preset/keep-bin.ts'
 import { derivePack, packCli } from '../src/preset/pack.ts'
+import type { PackageJson } from '../src/project/facts/manifest.ts'
 import { createTestProject } from './project-fixture.ts'
 
-const workspace = join(import.meta.dirname, 'fixtures/workspace')
+const handWrittenBin = { one: './bin/one.mjs', two: './bin/two.mjs' }
+const generatedBin = { fixture: './dist/cli.mjs' }
+let directory: string
 
-afterEach(() => {
+beforeEach(async () => {
+  directory = await mkdtemp(join(tmpdir(), 'vp-config-pack-'))
+  await createPackage(directory)
+})
+
+afterEach(async () => {
   vi.unstubAllEnvs()
+  await rm(directory, { recursive: true, force: true })
 })
 
 it('should derive pack config from lib and cli traits', () => {
   expect(derivePack(createTestProject({}))).toBeUndefined()
   expect(derivePack(createTestProject({ packageExports: './dist/index.mjs' }))).toMatchObject({
-    exports: { bin: false },
+    exports: true,
     minify: false
   })
   expect(derivePack(createTestProject({ packageBin: true }))).toMatchObject({
@@ -39,11 +50,12 @@ it('should prefer lib defaults for a project shipping both', () => {
     derivePack(createTestProject({ packageExports: './dist/index.mjs', packageBin: true }))
   ).toStrictEqual({
     dts: { generator: 'tsgo' },
-    exports: { bin: false },
+    exports: true,
     fixedExtension: true,
     minify: false,
     nodeProtocol: 'strip',
-    platform: 'node'
+    platform: 'node',
+    plugins: [keepBin]
   })
 })
 
@@ -53,9 +65,9 @@ it('should merge pack defaults with each build and respect its entry', async () 
   })
 
   expect(config.pack).toMatchObject([
-    { dts: { generator: 'tsgo' }, entry: ['src/index.ts'], exports: { bin: false } },
-    { dts: false, entry: ['src/cli.ts'], exports: { bin: false } },
-    { entry: { worker: 'src/worker.ts' }, exports: { bin: false } }
+    { dts: { generator: 'tsgo' }, entry: ['src/index.ts'], exports: true },
+    { dts: false, entry: ['src/cli.ts'], exports: true },
+    { entry: { worker: 'src/worker.ts' }, exports: true }
   ])
 })
 
@@ -68,125 +80,133 @@ it('should use cli defaults when exports only expose package.json', () => {
   expect(derivePack(project)).toStrictEqual(packCli)
 })
 
-it('should share one exports object between builds', async () => {
-  const config = await liangmi({
-    pack: [{ exports: { devExports: true } }, { entry: ['src/cli.ts'] }, { exports: false }]
-  })
-  const [library, cli, disabled] = config.pack as UserConfig[]
+it.each<PackUserConfig>([
+  {},
+  { exports: true },
+  { exports: {} },
+  { exports: { bin: undefined } },
+  { exports: { legacy: true } },
+  { format: { esm: { exports: true } } },
+  { format: { esm: {}, cjs: { exports: {} } } }
+])('should generate exports and keep the hand-written bin with %j', async config => {
+  await pack(config)
 
-  expect(library.exports).toStrictEqual({ bin: false, devExports: true })
-  expect(cli.exports).toBe(library.exports)
-  expect(disabled.exports).toBe(false)
+  const { bin, exports } = await readPackage(directory)
+  expect(bin).toStrictEqual(handWrittenBin)
+  expect(exports).toHaveProperty(['./cli'])
 })
 
-it('should allow opting in to bin generation', async () => {
-  const config = await liangmi({ pack: { exports: { bin: true } } })
+it.each<PackUserConfig>([
+  { exports: { bin: true } },
+  { exports: { bin: './src/cli.ts' } },
+  { format: { esm: { exports: { bin: true } } } }
+])('should generate bin when opting in with %j', async config => {
+  await pack(config)
 
-  expect(config.pack).toMatchObject({ exports: { bin: true } })
+  expect(await readPackage(directory)).toMatchObject({ bin: generatedBin })
 })
 
-it.each([undefined, true, {}, { bin: undefined }])(
-  'should keep bin generation off when exports is %o',
-  async exports => {
-    const single = await liangmi({ pack: { exports } })
-    const multiple = await liangmi({ pack: [{ exports }, { exports }] })
-    const [first, second] = multiple.pack as UserConfig[]
+it('should apply the options of one build to the whole package', async () => {
+  await pack([{ exports: { packageJson: false } }, { exports: {} }, { exports: false }, {}])
 
-    expect((single.pack as UserConfig).exports).toStrictEqual({ bin: false })
-    expect(first.exports).toStrictEqual({ bin: false })
-    expect(second.exports).toBe(first.exports)
-  }
-)
-
-it('should share options with builds that set empty exports', async () => {
-  const config = await liangmi({ pack: [{ exports: {} }, { exports: { devExports: true } }] })
-  const [first, second] = config.pack as UserConfig[]
-
-  expect(first.exports).toStrictEqual({ bin: false, devExports: true })
-  expect(second.exports).toBe(first.exports)
+  const { bin, exports } = await readPackage(directory)
+  expect(bin).toStrictEqual(handWrittenBin)
+  expect(exports).toStrictEqual({ '.': './dist/index.mjs', './cli': './dist/cli.mjs' })
 })
 
-it.each([
-  ['true', 'local-only'],
-  ['false', 'ci-only'],
-  ['false', false]
-] as const)(
-  'should not disable sibling exports when CI is %s and enabled is %s',
-  async (ci, enabled) => {
-    vi.stubEnv('CI', ci)
+it('should accept one options object used by several builds', async () => {
+  const exports = { packageJson: false }
+  await pack([{ exports }, { exports }])
 
-    const config = await liangmi({ pack: [{}, { exports: { enabled } }] })
-    const [library, disabled] = config.pack as UserConfig[]
-
-    expect(library.exports).toStrictEqual({ bin: false })
-    expect(disabled.exports).toStrictEqual({ enabled })
-  }
-)
-
-it('should share exports only between builds of the same package', async () => {
-  const library = join(workspace, 'packages/lib')
-  const config = await liangmi({
-    pack: [
-      { cwd: library, exports: { bin: true } },
-      { cwd: join(library, 'src') },
-      { cwd: join(workspace, 'packages/cli') }
-    ]
-  })
-  const [first, samePackage, otherPackage] = config.pack as UserConfig[]
-
-  expect(first.exports).toStrictEqual({ bin: true })
-  expect(samePackage.exports).toBe(first.exports)
-  expect(otherPackage.exports).toStrictEqual({ bin: false })
+  expect((await readPackage(directory)).bin).toStrictEqual(handWrittenBin)
 })
 
 it('should leave conflicting exports options for tsdown to report', async () => {
-  const config = await liangmi({
-    pack: [{ exports: { legacy: true } }, { exports: { devExports: true } }]
-  })
+  await expect(
+    pack([{ exports: { legacy: true } }, { exports: { packageJson: false } }])
+  ).rejects.toThrow('Conflicting exports options')
+})
 
-  expect(config.pack).toMatchObject([
-    { exports: { bin: false, legacy: true } },
-    { exports: { bin: false, devExports: true } }
+it.each([
+  ['true', 'ci-only', true],
+  ['true', 'local-only', false],
+  ['false', 'ci-only', false],
+  ['false', 'local-only', true]
+] as const)('should respect CI=%s when exports is %s', async (ci, exports, enabled) => {
+  const builds = await loadBuilds({ exports })
+  // Tsdown reads it when building, not when the config is loaded.
+  vi.stubEnv('CI', ci)
+  await build(builds)
+
+  const packageJson = await readPackage(directory)
+  expect(packageJson.bin).toStrictEqual(handWrittenBin)
+  expect(packageJson.exports !== './old.mjs').toBe(enabled)
+})
+
+it('should not share options with other packages', async () => {
+  const other = join(directory, 'other')
+  await createPackage(other)
+  await pack([{ exports: { bin: true } }, { cwd: other }])
+
+  expect((await readPackage(directory)).bin).toStrictEqual(generatedBin)
+  expect((await readPackage(other)).bin).toStrictEqual(handWrittenBin)
+})
+
+it('should resolve bin from the build which sets it', async () => {
+  const slow = { name: 'slow', buildStart: () => setTimeout(300) }
+  await pack([
+    { exports: { bin: './src/cli.ts' }, plugins: [slow] },
+    { cwd: join(directory, 'src'), entry: ['./index.ts'], outDir: '../dist/nested' }
   ])
+
+  expect((await readPackage(directory)).bin).toStrictEqual(generatedBin)
 })
 
-it('should not leak changes of a resolved config into later ones', async () => {
-  const first = await liangmi()
-  Object.assign((first.pack as UserConfig).exports as object, { bin: true })
-  Object.assign((first.pack as UserConfig).dts as object, { generator: 'oxc' })
-  const second = await liangmi()
+async function pack(config: PackUserConfig | PackUserConfig[]): Promise<void> {
+  await build(await loadBuilds(config))
+}
 
-  expect(second.pack).toMatchObject({ dts: { generator: 'tsgo' }, exports: { bin: false } })
-})
+async function loadBuilds(config: PackUserConfig | PackUserConfig[]): Promise<PackUserConfig[]> {
+  const resolved = await liangmi({ pack: [config].flat().map(createBuild) })
 
-it('should preserve a hand-written bin in a real build', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'vp-config-pack-'))
-  const bin = { one: './bin/one.mjs', two: './bin/two.mjs', three: './bin/three.mjs' }
+  return [resolved.pack ?? []].flat()
+}
 
-  try {
-    await mkdir(join(directory, 'src'))
-    await writeFile(join(directory, 'src/index.ts'), 'export const value = 1\n')
-    await writeFile(join(directory, 'src/cli.ts'), '#!/usr/bin/env node\nconsole.log(1)\n')
-    await writeFile(
-      join(directory, 'package.json'),
-      JSON.stringify({ name: 'fixture', type: 'module', exports: './old.mjs', bin })
-    )
-
-    const { pack } = await liangmi({
-      pack: {
-        config: false,
-        cwd: directory,
-        dts: false,
-        entry: ['src/index.ts', 'src/cli.ts'],
-        logLevel: 'silent'
-      }
-    })
-    await build(pack as UserConfig)
-
-    const packageJson = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'))
-    expect(packageJson).toMatchObject({ bin, exports: { '.': './dist/index.mjs' } })
-    expect(packageJson.bin).toStrictEqual(bin)
-  } finally {
-    await rm(directory, { recursive: true, force: true })
+function createBuild(options: PackUserConfig): PackUserConfig {
+  return {
+    cwd: directory,
+    dts: false,
+    entry: ['src/index.ts', 'src/cli.ts'],
+    logLevel: 'silent',
+    ...options
   }
-})
+}
+
+// The same steps as `vp pack`.
+async function build(builds: PackUserConfig[]): Promise<void> {
+  const configs = await Promise.all(
+    builds.map(config => resolveUserConfig(config, { logLevel: 'silent' }, new Set()))
+  )
+
+  await buildWithConfigs(configs.flat(), new Set(), () =>
+    Promise.reject(new Error('Unexpected rebuild'))
+  )
+}
+
+async function createPackage(path: string): Promise<void> {
+  const manifest = {
+    name: 'fixture',
+    type: 'module',
+    exports: './old.mjs',
+    bin: handWrittenBin
+  }
+
+  await mkdir(join(path, 'src'), { recursive: true })
+  await writeFile(join(path, 'src/index.ts'), 'export const value = 1\n')
+  await writeFile(join(path, 'src/cli.ts'), '#!/usr/bin/env node\nconsole.log(1)\n')
+  await writeFile(join(path, 'package.json'), JSON.stringify(manifest))
+}
+
+async function readPackage(path: string): Promise<PackageJson> {
+  return JSON.parse(await readFile(join(path, 'package.json'), 'utf8')) as PackageJson
+}

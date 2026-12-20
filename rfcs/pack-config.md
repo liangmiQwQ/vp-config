@@ -12,8 +12,8 @@ export default liangmi({
 
 When a project is both `lib` and `cli`, the `lib` defaults take priority where they conflict. For example, the output is not minified and declarations are generated.
 
-Libraries generate `exports` with `bin: false`, because tsdown would otherwise overwrite a hand-written `bin` with the only entry that has a shebang. Set `pack.exports.bin` to generate it. Other values, such as `exports: true`, keep it off.
+Libraries generate `exports`, but keep the hand-written `bin`. Tsdown would otherwise overwrite it with the only entry that has a shebang. Set `pack.exports.bin` to generate it. Other values, such as `exports: true`, keep it off.
 
-Tsdown accepts one `exports` object for each package. When `pack` has multiple builds, the enabled builds of the same package share the merged options. Disabled builds and builds of other packages are not affected.
+This is a tsdown plugin instead of a default `bin: false` option, because tsdown only knows the final builds after it expands workspaces, formats and CLI flags. It also leaves tsdown's own rule for multiple builds unchanged: builds of one package share the `exports` options of the build which sets them, and different options are reported as a conflict.
 
 Website projects have neither fact, they use Vite's `build`.

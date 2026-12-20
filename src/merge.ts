@@ -4,7 +4,6 @@ import type { UserConfig } from 'oxlint-flat-config/vite-plus'
 import { mergeConfig } from 'vite-plus'
 import type { PackUserConfig } from 'vite-plus/pack'
 
-import { mergePackExports } from './pack-exports.ts'
 import type { ConfigPart, PresetConfig } from './preset/index.ts'
 
 type StagedObjectConfig = Extract<NonNullable<UserConfig['staged']>, Record<string, unknown>>
@@ -63,16 +62,13 @@ function mergePackConfig(
   presetPack: NonNullable<PresetConfig['pack']>,
   userPack: UserConfig['pack']
 ): UserConfig['pack'] {
-  // Clone the preset, so changes to the resolved config never reach later ones.
-  const { exports, ...presetBuild } = structuredClone(presetPack)
   // Apply the entry fallback outside mergeConfig, which concatenates entry arrays.
-  const mergePack = (build: PackUserConfig): PackUserConfig => ({
+  const mergePack = (packConfig: PackUserConfig): PackUserConfig => ({
     entry: ['src/index.ts'],
-    ...mergeConfig(presetBuild, build)
+    ...mergeConfig(presetPack, packConfig)
   })
-  const builds = mergePackExports(exports, [userPack ?? {}].flat()).map(mergePack)
 
-  return Array.isArray(userPack) ? builds : builds[0]
+  return Array.isArray(userPack) ? userPack.map(mergePack) : mergePack(userPack ?? {})
 }
 
 function mergeStagedConfig(

@@ -21,7 +21,7 @@ it('should emit every part for a single-package repo', async () => {
 
   expect(config.fmt).toMatchObject({ semi: true, singleQuote: true })
   expect(config.lint?.overrides).toContainEqual(expect.objectContaining({ env: { node: true } }))
-  expect(config.pack).toMatchObject({ entry: ['src/index.ts'], exports: { bin: false } })
+  expect(config.pack).toMatchObject({ entry: ['src/index.ts'], exports: true })
   expect(config.test).toMatchObject({ environment: 'node' })
   expect(config.staged).toMatchObject({ '*': 'vp check --fix' })
   expect(config.run?.tasks).toHaveProperty('ccheck')
@@ -30,7 +30,7 @@ it('should emit every part for a single-package repo', async () => {
 it('should merge preset with promise config', async () => {
   const config = await liangmi(Promise.resolve({ pack: { minify: true } }))
 
-  expect(config.pack).toMatchObject({ exports: { bin: false }, minify: true })
+  expect(config.pack).toMatchObject({ exports: true, minify: true })
 })
 
 it('should merge preset with function config after Vite+ provides env', async () => {

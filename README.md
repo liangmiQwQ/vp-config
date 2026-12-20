@@ -120,7 +120,7 @@ Each project is described by traits, which are derived from facts detected in co
 | `node`                        | `bin` in `package.json`, `node` in `types` of `tsconfig.json`      |
 | `browser`                     | `index.html`, `DOM` in `lib` of `tsconfig.json`                    |
 | `react`, `vue`, `tailwindcss` | `package.json` dependencies, including dev, peer and optional ones |
-| `lib`                         | `exports` in `package.json`, except a lone `./package.json`        |
+| `lib`                         | `exports` in `package.json`, unless empty or only `./package.json` |
 | `cli`                         | `bin` in `package.json`                                            |
 
 `node` and `browser` are independent, so a universal project has both of them. Vue template linting is still waiting for [better Vue support in Oxlint](https://github.com/oxc-project/oxc/issues/15761).

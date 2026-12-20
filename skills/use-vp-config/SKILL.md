@@ -15,13 +15,13 @@ Requires `vite-plus@1.0.0` or later. Vite+ docs: `node_modules/vite-plus/docs` o
 
 Each project gets traits. Every trait comes from a committed file:
 
-| Trait                         | Comes from                                                      | Changes                                                         |
-| ----------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
-| `lib`                         | `exports` in `package.json`, except a lone `./package.json`     | pack: `.d.ts` via tsgo, fixed extensions, refined `exports`     |
-| `cli`                         | `bin` in `package.json`                                         | pack: Node target, minified. lint: `console`, `process.exit` ok |
-| `node`                        | `bin` in `package.json`, or `"node"` in tsconfig `types`        | lint: Node globals and rules. test: `node` environment          |
-| `browser`                     | `index.html` next to `package.json`, or `DOM` in tsconfig `lib` | lint: browser rules. test: `happy-dom` / `jsdom` if installed   |
-| `react`, `vue`, `tailwindcss` | Any dependency field in `package.json`                          | lint: component rules. fmt: JSX quotes, class sorting           |
+| Trait                         | Comes from                                                         | Changes                                                         |
+| ----------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `lib`                         | `exports` in `package.json`, unless empty or only `./package.json` | pack: `.d.ts` via tsgo, fixed extensions, refined `exports`     |
+| `cli`                         | `bin` in `package.json`                                            | pack: Node target, minified. lint: `console`, `process.exit` ok |
+| `node`                        | `bin` in `package.json`, or `"node"` in tsconfig `types`           | lint: Node globals and rules. test: `node` environment          |
+| `browser`                     | `index.html` next to `package.json`, or `DOM` in tsconfig `lib`    | lint: browser rules. test: `happy-dom` / `jsdom` if installed   |
+| `react`, `vue`, `tailwindcss` | Any dependency field in `package.json`                             | lint: component rules. fmt: JSX quotes, class sorting           |
 
 `node` and `browser` are independent. A project can have both, or neither (then it gets no `test` environment and no runtime rules).
 

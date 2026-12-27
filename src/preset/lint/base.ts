@@ -119,7 +119,6 @@ const style: DummyRuleMap = {
   'typescript/no-empty-interface': ['warn', { allowSingleExtends: true }],
   'typescript/no-inferrable-types': 'warn',
   'typescript/no-unnecessary-qualifier': 'warn',
-  'typescript/parameter-properties': 'warn',
   'typescript/prefer-find': 'warn',
   'typescript/prefer-for-of': 'warn',
   'typescript/prefer-function-type': 'warn',
@@ -215,8 +214,6 @@ const pedantic: DummyRuleMap = {
   'oxc/branches-sharing-code': 'error',
   'array-callback-return': 'error',
   'unicorn/consistent-empty-array-spread': 'error',
-  // We hope not to use classes, if there is a case we have to use, just use oxlint-disable to disable it.
-  'max-classes-per-file': ['error', { max: 0 }],
   'max-depth': ['error', { max: 5 }],
   'eslint/max-nested-callbacks': ['error', { max: 6 }],
   'unicorn/new-for-builtins': 'error', // It is similar to `no-new-wrappers`, prefer unicorn/new-for-builtins here.

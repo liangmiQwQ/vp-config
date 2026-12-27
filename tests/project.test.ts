@@ -16,6 +16,7 @@ import {
   isTailwindcss,
   isVue
 } from '../src/project/traits.ts'
+import { createTestProject } from './project-fixture.ts'
 
 const workspace = join(import.meta.dirname, 'fixtures/workspace')
 
@@ -75,6 +76,17 @@ it('should derive project traits from facts', () => {
     'packages/cli': { ...none, node: true, cli: true, react: true },
     'packages/lib': { ...none, node: true, lib: true, react: true }
   })
+})
+
+it.each([
+  [[], false],
+  [['./package.json'], false],
+  [['.', './package.json'], true],
+  [['./utils'], true],
+  [['import', 'require'], true]
+] as const)('should detect library exports from keys %j', (keys, expected) => {
+  const project = createTestProject({ packageExports: true, packageExportKeys: [...keys] })
+  expect(isLib(project)).toBe(expected)
 })
 
 it('should scope the root project outside members', () => {

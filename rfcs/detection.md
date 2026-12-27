@@ -22,13 +22,13 @@ Projects are the workspace members and the workspace root. Directories with thei
 
 Facts are detected from committed files:
 
-- `package.json`: dependencies (including dev, peer and optional), and whether `exports` and `bin` exist
+- `package.json`: dependencies (including dev, peer and optional), the keys of the `exports` map, and whether `exports` and `bin` exist
 - `tsconfig.json`: `compilerOptions.lib` and `compilerOptions.types`
 - `index.html` near `vite.config.ts`
 
 Traits are derived from them:
 
-- `exports` in `package.json`: `lib`
+- `exports` in `package.json`, unless empty or only `./package.json`: `lib`
 - `bin` in `package.json`: `cli` and `node`
 - Dependencies in `package.json`: `react`, `vue` and `tailwindcss`
 - `index.html`: `browser`

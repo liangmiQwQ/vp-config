@@ -27,6 +27,14 @@ it('should emit every part for a single-package repo', async () => {
   expect(config.run?.tasks).toHaveProperty('ccheck')
 })
 
+it('should keep CLI defaults when only package.json is exported', async () => {
+  useWorkingDirectory(join(workspace, 'packages/cli'))
+  const { pack } = await liangmi()
+
+  expect(pack).toMatchObject({ minify: true, dts: false })
+  expect(pack).not.toHaveProperty('exports')
+})
+
 it('should merge preset with promise config', async () => {
   const config = await liangmi(Promise.resolve({ pack: { minify: true } }))
 

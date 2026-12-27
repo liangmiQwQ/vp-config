@@ -31,7 +31,12 @@ export function isBrowser({ facts, declared }: TraitSource): boolean {
 }
 
 export function isLib({ facts, declared }: TraitSource): boolean {
-  return declared.lib ?? facts.packageExports
+  // CLIs often expose just their package metadata.
+  return (
+    declared.lib ??
+    facts.packageExportKeys?.some(key => key !== './package.json') ??
+    facts.packageExports
+  )
 }
 
 export function isCli({ facts, declared }: TraitSource): boolean {

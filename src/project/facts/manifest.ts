@@ -18,6 +18,7 @@ export interface ManifestFacts {
   // Names of every dependency, including dev, peer and optional ones.
   packageDependencies: string[]
   packageExports: boolean
+  packageExportKeys?: string[]
   packageBin: boolean
 }
 
@@ -29,10 +30,12 @@ export function readPackageJson(directory: string): PackageJson | undefined {
 
 export function detectManifestFacts(directory: string): ManifestFacts {
   const packageJson = readPackageJson(directory)
+  const exports = packageJson?.exports
 
   return {
     packageDependencies: listDependencies(packageJson),
-    packageExports: packageJson?.exports !== undefined,
+    packageExports: exports !== undefined,
+    ...(typeof exports === 'object' && { packageExportKeys: Object.keys(exports ?? {}) }),
     packageBin: packageJson?.bin !== undefined
   }
 }

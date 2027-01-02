@@ -5,14 +5,14 @@ catalog:
   '@typescript/native-preview': 7.0.0-dev.20260707.2
   bumpp: ^12.3.0
   get-tsconfig: ^4.14.8
-  oxlint-flat-config: ^0.4.0
-  '@oxlint-flat-config/composer': ^0.3.1
+  oxlint-flat-config: ^0.4.1
+  '@oxlint-flat-config/composer': ^0.3.2
   tinyglobby: ^0.2.17
   typescript: ^7.1.2
   yaml: ^2.9.1
 minimumReleaseAgeExclude:
-  - oxlint-flat-config@0.4.0
-  - '@oxlint-flat-config/composer@0.3.1'
+  - oxlint-flat-config@0.4.1
+  - '@oxlint-flat-config/composer@0.3.2'
   - get-oxlint-rules@0.3.1
 overrides:
   vite@*: 'catalog:'
